@@ -1,5 +1,5 @@
 import { sendMessage } from '@/lib/telegram'
-import { getRecords, rm } from '@/lib/records'
+import { getRecords, rm, todayISO } from '@/lib/records'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,16 +14,19 @@ export async function GET(req: Request) {
   const rows = await getRecords()
   const open = rows.filter(r => ['open', 'new', 'contacted', 'pending'].includes(r.status)).length
   const pipeline = rows.filter(r => !['done', 'lost'].includes(r.status)).reduce((s, r) => s + Number(r.amount || 0), 0)
+  const today = todayISO()
   const soon = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)
-  const dueSoon = rows.filter(r => r.due_date && r.due_date <= soon && !['done', 'lost'].includes(r.status))
+  const relevant = rows.filter(r => r.due_date && r.due_date <= soon && !['done', 'lost'].includes(r.status))
+  const overdue = relevant.filter(r => r.due_date! < today)
+  const upcoming = relevant.filter(r => r.due_date! >= today)
 
   const msg =
     `☀️ <b>Daily digest</b>\n` +
     `📦 ${rows.length} records · ${open} open\n` +
     `💰 Pipeline: <b>${rm(pipeline)}</b>\n` +
-    (dueSoon.length
-      ? `\n⏳ <b>Due in 3 days:</b>\n` + dueSoon.map(r => `• ${r.title} (${r.due_date})`).join('\n')
-      : `\n✅ Nothing due in the next 3 days.`)
+    (overdue.length ? `\n🔴 <b>Overdue:</b>\n` + overdue.map(r => `• ${r.title} (${r.due_date})`).join('\n') : '') +
+    (upcoming.length ? `\n⏳ <b>Due in 3 days:</b>\n` + upcoming.map(r => `• ${r.title} (${r.due_date})`).join('\n') : '') +
+    (!overdue.length && !upcoming.length ? `\n✅ Nothing due in the next 3 days.` : '')
 
   const owner = process.env.OWNER_CHAT_ID
   if (owner) await sendMessage(owner, msg)

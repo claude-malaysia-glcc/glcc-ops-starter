@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "webhook:set": "node --env-file=.env scripts/set-webhook.mjs",
-    "webhook:info": "node --env-file=.env scripts/webhook-info.mjs"
+    "webhook:set": "node --env-file-if-exists=.env scripts/set-webhook.mjs",
+    "webhook:info": "node --env-file-if-exists=.env scripts/webhook-info.mjs"
   },
   "engines": {
     "node": ">=20"

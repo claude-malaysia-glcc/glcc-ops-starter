@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic'
 // Same records, filtered to anything with a due date, soonest first. (Copy.)
 export default async function Tasks() {
   const today = todayISO()
-  const rows = (await getRecords())
+  const all = await getRecords()
+  const rows = all
     .filter(r => r.due_date && !['done', 'lost', 'paid'].includes(r.status))
     .sort((a, b) => (a.due_date! < b.due_date! ? -1 : 1))
   const overdue = rows.filter(r => r.due_date! < today).length
@@ -15,7 +16,9 @@ export default async function Tasks() {
     <>
       <h1 className="ph">Tasks</h1>
       <p className="cap">Anything with a due date · {overdue} overdue</p>
-      {rows.length === 0 ? <Empty /> : (
+      {all.length === 0 ? <Empty /> : rows.length === 0 ? (
+        <p className="empty">Nothing has a due date yet — add one on the Dashboard.</p>
+      ) : (
         <table className="tbl">
           <thead><tr><th>Title</th><th>Due</th><th>Status</th></tr></thead>
           <tbody>

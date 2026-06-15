@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic'
 
 // Same records, filtered to anything with a value. (Copy of the Dashboard.)
 export default async function Money() {
-  const rows = (await getRecords()).filter(r => Number(r.amount) > 0)
+  const all = await getRecords()
+  const rows = all.filter(r => Number(r.amount) > 0)
   const outstanding = rows.filter(r => STILL_OPEN.includes(r.status)).reduce((s, r) => s + Number(r.amount), 0)
   const collected = rows.filter(r => ['won', 'paid', 'done'].includes(r.status)).reduce((s, r) => s + Number(r.amount), 0)
   const total = rows.reduce((s, r) => s + Number(r.amount), 0)
@@ -25,7 +26,9 @@ export default async function Money() {
           <div className="stat" key={l}><p className="l">{l}</p><p className="v">{v}</p></div>
         ))}
       </div>
-      {rows.length === 0 ? <Empty /> : (
+      {all.length === 0 ? <Empty /> : rows.length === 0 ? (
+        <p className="empty">No rows have an amount yet — add a value on the Dashboard.</p>
+      ) : (
         <table className="tbl">
           <thead><tr><th>Title</th><th>Status</th><th>Amount</th></tr></thead>
           <tbody>
