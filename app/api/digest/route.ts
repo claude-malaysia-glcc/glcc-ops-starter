@@ -1,0 +1,31 @@
+import { sendMessage } from '@/lib/telegram'
+import { getRecords, rm } from '@/lib/records'
+
+export const dynamic = 'force-dynamic'
+
+// The Y step: a Vercel Cron hits this once a day and texts the owner a summary.
+// If you set a CRON_SECRET env var, Vercel Cron sends it as a Bearer token and
+// this route rejects anyone else. Without it, the route is open (demo-friendly).
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET
+  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
+    return new Response('forbidden', { status: 401 })
+  }
+  const rows = await getRecords()
+  const open = rows.filter(r => ['open', 'new', 'contacted', 'pending'].includes(r.status)).length
+  const pipeline = rows.filter(r => !['done', 'lost'].includes(r.status)).reduce((s, r) => s + Number(r.amount || 0), 0)
+  const soon = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)
+  const dueSoon = rows.filter(r => r.due_date && r.due_date <= soon && !['done', 'lost'].includes(r.status))
+
+  const msg =
+    `☀️ <b>Daily digest</b>\n` +
+    `📦 ${rows.length} records · ${open} open\n` +
+    `💰 Pipeline: <b>${rm(pipeline)}</b>\n` +
+    (dueSoon.length
+      ? `\n⏳ <b>Due in 3 days:</b>\n` + dueSoon.map(r => `• ${r.title} (${r.due_date})`).join('\n')
+      : `\n✅ Nothing due in the next 3 days.`)
+
+  const owner = process.env.OWNER_CHAT_ID
+  if (owner) await sendMessage(owner, msg)
+  return Response.json({ ok: true, sent: !!owner })
+}

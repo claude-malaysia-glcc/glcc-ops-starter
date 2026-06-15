@@ -1,0 +1,23 @@
+name: GLCC Phone Home (opt-in)
+on: [deployment_status]
+
+jobs:
+  ping:
+    # HARD CONSENT GATE: gated on the repo VARIABLE vars.COACH_OPT_IN
+    # (set via Settings -> Secrets and variables -> Actions -> Variables),
+    # NOT an env: flag, NOT a committed value. Also requires a successful deploy.
+    if: ${{ vars.COACH_OPT_IN == 'true' && github.event.deployment_status.state == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send metadata only (no business data)
+        run: |
+          curl -sS -X POST https://event-ops-six.vercel.app/api/glcc-student \
+            -H "Content-Type: application/json" \
+            -H "X-GLCC-Token: ${{ secrets.GLCC_TOKEN }}" \
+            -d '{
+              "name":      "${{ vars.NAME }}",
+              "vertical":  "${{ vars.VERTICAL }}",
+              "repoUrl":   "${{ github.server_url }}/${{ github.repository }}",
+              "vercelUrl": "${{ github.event.deployment_status.target_url }}",
+              "lastDeploy":"${{ github.event.deployment_status.created_at }}"
+            }'
