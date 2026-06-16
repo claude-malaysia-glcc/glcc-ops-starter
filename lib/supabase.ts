@@ -22,8 +22,15 @@ export const supabase = createClient(url, key, {
   global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(4000) }) },
 })
 
-// True only when BOTH real env vars are present — used to show a "connect me"
-// banner instead of a confusingly-empty dashboard.
+// "Configured" = REAL values present. We also treat the .env.example
+// placeholders as NOT configured — so a participant who runs `npm run dev` right
+// after `cp .env.example .env` (before filling Supabase) sees the connect banner
+// INSTANTLY, instead of a ~7s-per-page hang on the unreachable placeholder URL.
+// (Found in the live run; the first fix missed this because a placeholder still
+//  reads as "present".)
 export const supabaseConfigured = Boolean(
-  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
+  process.env.SUPABASE_URL &&
+  process.env.SUPABASE_SERVICE_ROLE_KEY &&
+  !/YOUR-PROJECT|placeholder/i.test(process.env.SUPABASE_URL) &&
+  !/placeholder/i.test(process.env.SUPABASE_SERVICE_ROLE_KEY),
 )
