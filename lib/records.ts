@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase, supabaseConfigured } from './supabase'
 
 // One row of the "second brain". The whole app reads this single table.
 export type Rec = {
@@ -14,6 +14,10 @@ export type Rec = {
 
 // Every tab calls this, then filters in its own way.
 export async function getRecords(): Promise<Rec[]> {
+  // Before Supabase is wired (placeholder env), skip the fetch entirely — a bad
+  // or unreachable URL otherwise hangs ~7s per request before failing. The
+  // ConnStatus banner tells the user to add their keys. (Found in the live run.)
+  if (!supabaseConfigured) return []
   const { data, error } = await supabase
     .from('records')
     .select('*')

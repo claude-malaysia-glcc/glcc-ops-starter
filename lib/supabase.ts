@@ -15,7 +15,12 @@ if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.warn('[GLCC] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set yet — add them to .env (the O & E steps).')
 }
 
-export const supabase = createClient(url, key, { auth: { persistSession: false } })
+export const supabase = createClient(url, key, {
+  auth: { persistSession: false },
+  // Cap every request at 4s so a wrong/unreachable SUPABASE_URL fails fast
+  // instead of hanging ~7s per page (found in the live participant run).
+  global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(4000) }) },
+})
 
 // True only when BOTH real env vars are present — used to show a "connect me"
 // banner instead of a confusingly-empty dashboard.
