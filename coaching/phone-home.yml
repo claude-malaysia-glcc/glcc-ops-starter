@@ -1,3 +1,17 @@
+# ⚙️ OPT-IN coaching workflow — NOT active by default.
+#
+# This file lives in /coaching on purpose. It is NOT in .github/workflows/, so
+# cloning this starter and pushing it on Day 1 NEVER needs the GitHub `workflow`
+# token scope (a `git push` that adds a file under .github/workflows is rejected
+# unless your token has that scope — which trips up beginners).
+#
+# Turn it on ONLY if you opt into 60-day coaching (Day 2). See COACH.md. Easiest:
+# add it through the GitHub web UI (Add file → Create new file →
+# `.github/workflows/phone-home.yml`, paste the block below) — the web UI doesn't
+# need the workflow scope. It sends METADATA ONLY, gated on the COACH_OPT_IN repo
+# Variable, and never your business data.
+#
+# ---------------------------------------------------------------------------
 name: GLCC Phone Home (opt-in)
 on: [deployment_status]
 
