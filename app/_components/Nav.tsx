@@ -8,6 +8,10 @@ const TABS = [
   { href: '/pipeline', label: 'Pipeline' },
   { href: '/money', label: 'Money' },
   { href: '/tasks', label: 'Tasks' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/contacts', label: 'Contacts' },
+  { href: '/content', label: 'Content' },
+  { href: '/agents', label: 'Agents' },
 ]
 
 export default function Nav() {

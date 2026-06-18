@@ -1,14 +1,15 @@
-import { getRecords, todayISO } from '@/lib/records'
+import { getRecords, todayISO, NEW_CATS } from '@/lib/records'
 import Empty from '@/app/_components/Empty'
 
 export const dynamic = 'force-dynamic'
 
-// Same records, filtered to anything with a due date, soonest first. (Copy.)
+// Anything with a due date (leads, invoices, tasks, posts), soonest first.
+// Projects/Contacts/Content have their own tabs, so we keep them out of here.
 export default async function Tasks() {
   const today = todayISO()
   const all = await getRecords()
   const rows = all
-    .filter(r => r.due_date && !['done', 'lost', 'paid'].includes(r.status))
+    .filter(r => r.due_date && !NEW_CATS.includes(r.category ?? '') && !['done', 'lost', 'paid'].includes(r.status))
     .sort((a, b) => (a.due_date! < b.due_date! ? -1 : 1))
   const overdue = rows.filter(r => r.due_date! < today).length
 

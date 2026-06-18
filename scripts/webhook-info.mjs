@@ -1,6 +1,6 @@
 // Check your Telegram webhook health. Usage: npm run webhook:info
 // Look at "last_error_message" — that's what tells you WHY the bot is silent.
-const token = process.env.TELEGRAM_BOT_TOKEN
+const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
 if (!token) {
   console.error('Missing TELEGRAM_BOT_TOKEN in .env.')
   process.exit(1)

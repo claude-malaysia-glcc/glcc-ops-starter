@@ -1,15 +1,15 @@
-import { getRecords, rm, STILL_OPEN } from '@/lib/records'
+import { getRecords, rm, STILL_OPEN, DEAL_CATS, NEW_CATS } from '@/lib/records'
 import Empty from '@/app/_components/Empty'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Dashboard() {
   const rows = await getRecords()
-  const open = rows.filter(r => STILL_OPEN.includes(r.status)).length
+  const open = rows.filter(r => STILL_OPEN.includes(r.status) && !NEW_CATS.includes(r.category ?? '')).length
   const pipeline = rows
-    .filter(r => !['done', 'lost'].includes(r.status))
+    .filter(r => r.category && DEAL_CATS.includes(r.category) && !['done', 'lost'].includes(r.status))
     .reduce((s, r) => s + Number(r.amount || 0), 0)
-  const closed = rows.filter(r => ['won', 'done', 'paid'].includes(r.status)).length
+  const closed = rows.filter(r => ['won', 'done', 'paid'].includes(r.status) && !NEW_CATS.includes(r.category ?? '')).length
 
   const cards: [string, string | number][] = [
     ['Total', rows.length],

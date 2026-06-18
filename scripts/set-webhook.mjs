@@ -2,8 +2,8 @@
 // Usage:  npm run webhook:set -- https://YOUR-APP.vercel.app
 // Reads TELEGRAM_BOT_TOKEN + TELEGRAM_WEBHOOK_SECRET from .env (via --env-file).
 const base = process.argv[2]
-const token = process.env.TELEGRAM_BOT_TOKEN
-const secret = process.env.TELEGRAM_WEBHOOK_SECRET
+const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
+const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim()
 
 if (!base) {
   console.error('Usage: npm run webhook:set -- https://YOUR-APP.vercel.app')

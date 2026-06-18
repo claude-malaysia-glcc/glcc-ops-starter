@@ -2,7 +2,7 @@
 // inline it on a command line). Safe to call even before the token is set — it
 // just no-ops with a warning so the app doesn't crash.
 export async function sendMessage(chatId: string | number, text: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
   if (!token) {
     console.warn('[GLCC] TELEGRAM_BOT_TOKEN not set yet — skipping sendMessage.')
     return

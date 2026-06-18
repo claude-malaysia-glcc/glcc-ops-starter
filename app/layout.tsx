@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <aside className="side">
             <div className="brand"><span className="logo" aria-hidden="true" /> Your AI HQ</div>
             <Nav />
-            <p className="hint">One <code>records</code> table behind all 4 tabs.</p>
+            <p className="hint">One <code>records</code> table behind all 8 tabs.</p>
           </aside>
           <main className="main"><ConnStatus />{children}</main>
         </div>

@@ -8,6 +8,7 @@ export default async function ConnStatus() {
       <div className="banner">
         ⚠️ Supabase not connected — add <code>SUPABASE_URL</code> and{' '}
         <code>SUPABASE_SERVICE_ROLE_KEY</code> to your <code>.env</code> (the O &amp; E steps), then refresh.
+        <br />On <b>Vercel</b>: add them in <b>Settings → Environment Variables</b>, then <b>Redeploy</b> — env changes don't apply to a deploy that already ran.
       </div>
     )
   }

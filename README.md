@@ -1,9 +1,9 @@
 # GLCC Starter — Your AI HQ
 
-A small 4-tab "AI HQ" web app, backed by **one** Supabase table, that texts you a
-daily digest and answers questions on Telegram. You build it at the **Go Live
-Cloud Challenge** — identical for everyone on Day 1, personalized to your
-business on Day 2.
+A small 8-tab "AI HQ" web app, backed by **one** Supabase table, that texts you a
+daily digest, answers questions on Telegram, and runs a proactive AI chief-of-staff.
+You build it at the **Go Live Cloud Challenge** — identical for everyone on Day 1,
+personalized to your business on Day 2.
 
 **Framework: OYEN** — but we *build* in the order **O → E → N → Y** (you must see
 your data before you can usefully query it; the automation comes last):
@@ -11,9 +11,17 @@ your data before you can usefully query it; the automation comes last):
 | Letter | Job | In this repo |
 |--------|-----|--------------|
 | **O** Organize | one Supabase table (your "second brain") | `supabase/schema.sql` |
-| **E** Expose | the 4-tab app | `app/layout.tsx` + `app/page.tsx` (Dashboard) + `app/pipeline` · `app/money` · `app/tasks` |
+| **E** Expose | the 8-tab app | `app/page.tsx` (Dashboard) + `pipeline` · `money` · `tasks` · `projects` · `contacts` · `content` · `agents` |
 | **N** Navigate | ask Jarvis on Telegram | `app/api/telegram/route.ts` |
 | **Y** Yield | a daily digest texted to you | `app/api/digest/route.ts` + `vercel.json` |
+
+The first four tabs are deal/work views; **Projects · Contacts · Content** are the
+same `records` table filtered by `category` (extra fields live in a `meta` column).
+The **AI Agents** tab (`app/agents/`) is an animated "office" of your AI workers —
+the headline one is **Jarvis Oyen** 🐱 (`app/api/jarvis-oyen/route.ts`), a proactive
+chief-of-staff that reviews everything and pings you + your team on Telegram with
+what's overdue, blocked, and next. Set `CRON_SECRET` to switch on its daily ping;
+add `TELEGRAM_TEAM_CHAT_IDS` to include your team.
 
 ## Quick start (we do this together in class)
 
